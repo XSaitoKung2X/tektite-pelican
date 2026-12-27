@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'light_section' => 'Licht',
+    'light' => 'Farbe',
+    'light_help' => 'Das Licht hinter dem Glas. Auch Knöpfe und Links haben diese Farbe.',
+    'motif' => 'Hintergrund',
+    'glow' => 'Leuchten',
+    'motion' => 'Folgt der Maus',
+    'motion_help' => 'Das Licht bewegt sich leicht mit der Maus. Immer aus bei Besuchern, die auf ihrem Gerät weniger Bewegung eingestellt haben.',
+    'glass_section' => 'Glas',
+    'frost' => 'Unschärfe',
+    'bend' => 'Wölbung',
+    'bend_help' => 'So stark biegen die Ränder das Licht.',
+    'tint' => 'Tönung',
+    'tint_help' => 'Macht das Glas dunkler. Höhere Werte machen Text besser lesbar.',
+    'corners' => 'Ecken',
+    'corners_help' => '0 ist eckig, 100 ist sehr rund.',
+    'layout_section' => 'Aufteilung',
+    'sidebar' => 'Seitenleiste',
+    'density' => 'Abstände',
+    'saved' => 'Aussehen gespeichert',
+    'options' => [
+        'nova' => 'Nova',
+        'folds' => 'Falten',
+        'calm' => 'Ruhig',
+        'left' => 'Links',
+        'right' => 'Rechts',
+        'comfortable' => 'Normal',
+        'compact' => 'Kompakt',
+    ],
+];

@@ -1,0 +1,528 @@
+/*
+ * Plain CSS outside of any cascade layer, so it wins over the panel's own layered styles without
+ * `!important`. The settings arrive as variables from resources/views/light.blade.php.
+ */
+
+@font-face {
+    font-family: 'Mona Sans';
+    font-weight: 200 900;
+    font-stretch: 75% 125%;
+    font-display: swap;
+    src: url('../fonts/mona-sans-latin-wdth-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'JetBrains Mono';
+    font-weight: 100 800;
+    font-display: swap;
+    src: url('../fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+:root {
+    --font-family: 'Mona Sans';
+    --font-family-mono: 'JetBrains Mono';
+
+    /* Dark choices are lifted, so lines and text in this colour stay readable on dark glass. */
+    --light: oklch(from var(--nova-light, #a8d4f5) max(l, 0.76) c h);
+    --ground: #08080a;
+    --line: rgb(255 255 255 / 0.1);
+    --rim: inset 0 0 0 1px rgb(255 255 255 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.2);
+    --focus: inset 0 0 0 1.5px var(--light), 0 0 0 4px color-mix(in oklab, var(--light) 24%, transparent);
+
+    --round: calc(var(--nova-corners, 50) / 50);
+    --radius-sm: calc(0.375rem * var(--round));
+    --radius-md: calc(0.625rem * var(--round));
+    --radius-lg: calc(0.8rem * var(--round));
+    --radius-xl: calc(1.25rem * var(--round));
+
+    --sidebar-width: 16rem;
+    --gap: 0.75rem;
+}
+
+/* The page and the light behind it */
+
+.fi-body {
+    position: relative;
+    isolation: isolate;
+    /* The light without a graphics card: a soft glow in the same place. */
+    background:
+        radial-gradient(52rem 34rem at 60% 4rem, color-mix(in oklab, var(--light) 20%, transparent), transparent) fixed,
+        var(--ground);
+}
+#nova-glass {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: clip;
+    pointer-events: none;
+
+    & > canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+    & > canvas:first-child {
+        position: fixed;
+        height: 100%;
+    }
+}
+
+.fi-header-heading,
+.fi-simple-header-heading {
+    font-stretch: 116%;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+}
+.fi-logo {
+    font-stretch: 116%;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+}
+
+/* Thin scroll bars. Pelican's console page brings its own for the whole page, so these are more specific. */
+
+@media (pointer: fine) {
+    html.fi::-webkit-scrollbar,
+    .fi-body ::-webkit-scrollbar {
+        width: 0.625rem;
+        height: 0.625rem;
+        background: none;
+    }
+    html.fi::-webkit-scrollbar-thumb,
+    .fi-body ::-webkit-scrollbar-thumb {
+        border: 0.1875rem solid transparent;
+        border-radius: 99px;
+        background: rgb(255 255 255 / 0.24) padding-box;
+        box-shadow: none;
+
+        &:hover {
+            background-color: rgb(255 255 255 / 0.4);
+        }
+    }
+}
+@supports not selector(::-webkit-scrollbar) {
+    html.fi {
+        scrollbar-color: rgb(255 255 255 / 0.24) transparent;
+    }
+    .fi-body * {
+        scrollbar-width: thin;
+    }
+}
+
+/*
+ * Panes. The canvas draws their glass; until it does, or where it cannot, these surfaces show. Keep the
+ * list in step with resources/js/glass/panes.ts.
+ */
+
+:is(
+    .fi-section:not(.fi-section-not-contained, .fi-aside),
+    .fi-section.fi-aside:not(.fi-section-not-contained) > .fi-section-content-ctn,
+    .fi-ta-ctn:not(:has(.fi-ta-content-grid)),
+    .fi-ta-content-grid > .fi-ta-record,
+    .fi-sc-tabs.fi-contained,
+    .fi-sc-wizard.fi-contained,
+    .fi-sc-wizard:not(.fi-contained) > .fi-sc-wizard-header,
+    .fi-tabs:not(.fi-contained),
+    .fi-wi-stats-overview-stat,
+    .fi-small-stat-block,
+    .fi-empty-state:not(.fi-empty-state-not-contained),
+    .fi-callout,
+    .fi-simple-main
+):not(#nova-glass) {
+    border-radius: var(--radius-xl);
+    background-color: rgb(18 19 23 / 0.9);
+    box-shadow: var(--rim);
+
+    /* A pane inside a pane or a window. */
+    :is(.fi-section, .fi-ta-ctn:not(:has(.fi-ta-content-grid)), .fi-ta-record, .fi-sc-tabs.fi-contained, .fi-sc-wizard.fi-contained, .fi-empty-state, .fi-callout, .fi-simple-main, .fi-modal) & {
+        border-radius: var(--radius-lg);
+        background-color: rgb(255 255 255 / 0.045);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    }
+    /* Where the canvas draws, its panes give up their own surface. */
+    .fi-body:has(> #nova-glass[data-lit]) &:not(.fi-section *, .fi-ta-ctn:not(:has(.fi-ta-content-grid)) *, .fi-ta-record *, .fi-sc-tabs.fi-contained *, .fi-sc-wizard.fi-contained *, .fi-empty-state *, .fi-callout *, .fi-simple-main *, .fi-modal *) {
+        background-color: transparent;
+        box-shadow: none;
+    }
+}
+.fi-small-stat-block:not(#nova-glass) {
+    border-radius: var(--radius-lg);
+}
+
+/* Panes above the page, such as menus: the canvas lies behind the page, so the browser blurs instead. */
+
+:is(
+    .fi-dropdown-panel,
+    .fi-no-notification,
+    .fi-fo-date-time-picker-panel,
+    .fi-global-search-results-ctn,
+    .fi-fo-color-picker-panel
+) {
+    border-radius: var(--radius-lg);
+    background-color: rgb(22 24 29 / 0.78);
+    backdrop-filter: blur(28px) saturate(1.6);
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.13),
+        inset 0 1px 0 rgb(255 255 255 / 0.3),
+        0 20px 55px rgb(0 0 0 / 0.6);
+}
+/*
+ * These hold menus of their own. A blur inside a blurred element would only see that element, so theirs
+ * sits on a layer behind the content.
+ */
+.fi-topbar,
+.fi-modal:not(.fi-modal-slide-over, .fi-width-screen) > .fi-modal-window-ctn > .fi-modal-window {
+    isolation: isolate;
+    background-color: transparent;
+    box-shadow: none;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background-color: rgb(22 24 29 / 0.78);
+        backdrop-filter: blur(28px) saturate(1.6);
+        box-shadow:
+            inset 0 0 0 1px rgb(255 255 255 / 0.13),
+            inset 0 1px 0 rgb(255 255 255 / 0.3),
+            var(--shade, 0 20px 55px rgb(0 0 0 / 0.6));
+    }
+}
+/* Windows that scroll themselves would leave that layer behind, so they are solid. */
+.fi-modal:is(.fi-modal-slide-over, .fi-width-screen) > .fi-modal-window-ctn > .fi-modal-window {
+    background-color: #131418;
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.1),
+        0 20px 55px rgb(0 0 0 / 0.6);
+}
+.fi-modal-window :is(.fi-modal-header, .fi-modal-footer).fi-sticky {
+    background-color: #131418;
+}
+@media (width >= 40rem) {
+    .fi-modal-slide-over > .fi-modal-window-ctn > .fi-modal-window {
+        height: calc(100dvh - var(--gap) * 2);
+        margin-block: var(--gap);
+        border-radius: var(--radius-xl);
+    }
+    .fi-modal-slide-over-from-end > .fi-modal-window-ctn > .fi-modal-window {
+        margin-inline-end: var(--gap);
+    }
+    .fi-modal-slide-over-from-start > .fi-modal-window-ctn > .fi-modal-window {
+        margin-inline-start: var(--gap);
+    }
+}
+.fi-modal-close-overlay {
+    background-color: rgb(4 4 6 / 0.6);
+}
+
+/* The sidebar: a pane beside the page, and below the `lg` width a drawer above it. */
+
+.fi-sidebar {
+    --sidebar-footer-margin-x: 0.75rem;
+
+    max-width: calc(100vw - 1rem);
+    background-color: #131418;
+
+    /* Long words, as in German, get cut off instead of widening the footer. */
+    & .fi-sidebar-footer {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    & .fi-sidebar-nav {
+        padding: 1rem 0.75rem;
+        scrollbar-gutter: auto;
+    }
+    & .fi-sidebar-nav-groups {
+        margin-inline: 0;
+        gap: 1.25rem;
+    }
+}
+.fi-sidebar-item-btn,
+.fi-sidebar-database-notifications-btn,
+.fi-user-menu-trigger,
+.fi-tenant-menu-trigger,
+.fi-topbar-nav-groups {
+    min-width: 0;
+    column-gap: 0.25rem;
+}
+.fi-topbar-end {
+    flex-shrink: 0;
+}
+.fi-topbar-item-btn {
+    border-radius: var(--radius-md);
+}
+:is(.fi-sidebar-item, .fi-topbar-item).fi-active > :is(.fi-sidebar-item-btn, .fi-topbar-item-btn) {
+    background-color: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+
+    & > :is(.fi-sidebar-item-label, .fi-topbar-item-label) {
+        color: #fff;
+    }
+    & > .fi-icon {
+        color: var(--light);
+    }
+}
+@media (width >= 64rem) {
+    .fi-layout {
+        flex-direction: var(--nova-side, row);
+    }
+    .fi-body:not(.fi-body-has-top-navigation) .fi-sidebar {
+        top: var(--gap);
+        height: calc(100dvh - var(--gap) * 2);
+        margin: var(--gap);
+        border-radius: var(--radius-xl);
+        background-color: rgb(18 19 23 / 0.9);
+        box-shadow: var(--rim);
+    }
+    .fi-body:has(> #nova-glass[data-lit]):not(.fi-body-has-top-navigation) .fi-sidebar {
+        background-color: transparent;
+        box-shadow: none;
+    }
+    .fi-body-has-topbar:not(.fi-body-has-top-navigation) .fi-sidebar {
+        top: calc(var(--topbar-height) + var(--gap));
+        height: calc(100dvh - var(--topbar-height) - var(--gap) * 2);
+    }
+}
+
+/* The bar at the top floats above the page. */
+
+.fi-body {
+    --topbar-height: 4.5rem;
+}
+.fi-topbar-ctn {
+    top: 0;
+    padding: var(--gap) var(--gap) 0;
+    overflow: visible;
+}
+.fi-topbar {
+    --shade: 0 4px 14px rgb(0 0 0 / 0.3);
+
+    position: relative;
+    min-height: calc(var(--topbar-height) - var(--gap));
+    border-radius: var(--radius-xl);
+}
+
+/* Buttons and fields */
+
+.fi-btn {
+    border-radius: var(--radius-md);
+
+    &:active:not(.fi-disabled, [disabled]) {
+        scale: 0.98;
+    }
+    &:is(.fi-disabled, [disabled]):not(.fi-force-enabled) {
+        opacity: 0.45;
+    }
+    &:not(.fi-color, .fi-outlined) {
+        background-color: rgb(255 255 255 / 0.09);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+
+        &:hover:not(.fi-disabled, [disabled]) {
+            background-color: rgb(255 255 255 / 0.15);
+        }
+    }
+}
+.fi-btn-group {
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+
+    & > .fi-btn {
+        border-radius: 0;
+        scale: none;
+
+        &:first-of-type {
+            border-start-start-radius: var(--radius-md);
+            border-end-start-radius: var(--radius-md);
+        }
+        &:last-of-type {
+            border-start-end-radius: var(--radius-md);
+            border-end-end-radius: var(--radius-md);
+        }
+    }
+}
+.fi-page-content {
+    /* Fields right on the light need a darker ground, or its lines run through the text. */
+    --field: rgb(22 23 28 / 0.86);
+    --field-hover: rgb(33 35 41 / 0.9);
+
+    :is(.fi-section, .fi-ta, .fi-sc-tabs, .fi-sc-wizard, .fi-modal) {
+        --field: initial;
+        --field-hover: initial;
+    }
+}
+.fme-element-wrapper {
+    border-radius: var(--radius-md);
+    overflow: clip;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.fi-input-wrp,
+.fi-fo-file-upload .filepond--root {
+    border-radius: var(--radius-md);
+    background-color: var(--field, rgb(255 255 255 / 0.06));
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.18),
+        inset 0 2px 5px rgb(0 0 0 / 0.3);
+    transition:
+        background-color 0.16s,
+        box-shadow 0.16s;
+}
+.fi-input-wrp {
+    &:hover:not(.fi-disabled) {
+        background-color: var(--field-hover, rgb(255 255 255 / 0.085));
+        box-shadow:
+            inset 0 0 0 1px rgb(255 255 255 / 0.32),
+            inset 0 2px 5px rgb(0 0 0 / 0.3);
+    }
+    &:focus-within:not(.fi-disabled, :has(.fi-input-wrp-actions :focus)) {
+        box-shadow: var(--focus);
+    }
+    &.fi-invalid {
+        --light: var(--danger-400);
+        box-shadow: var(--focus);
+    }
+    &.fi-disabled {
+        background-color: var(--field, rgb(255 255 255 / 0.03));
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    }
+}
+input[type='checkbox'].fi-checkbox-input {
+    border-radius: calc(0.3rem * var(--round));
+
+    /* The tick is white in Filament, which is too weak on a light colour. */
+    &:checked,
+    &:indeterminate {
+        background-color: var(--light);
+        background-blend-mode: normal;
+    }
+    &:checked {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='%230a0b0d' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 0 1 0 1.414l-5 5a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L6.5 9.086l4.293-4.293a1 1 0 0 1 1.414 0z'/%3E%3C/svg%3E");
+    }
+    &:indeterminate {
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='%230a0b0d' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.5 6.75a1.25 1.25 0 0 0 0 2.5h7a1.25 1.25 0 0 0 0-2.5h-7z'/%3E%3C/svg%3E");
+    }
+}
+.fi-toggle.fi-toggle-off {
+    background-color: rgb(255 255 255 / 0.16);
+}
+.fi-toggle.fi-toggle-on > :first-child {
+    background-color: #0a0b0d;
+}
+
+/* Tables and server cards */
+
+.fi-ta-header-cell,
+.fi-ta-table > thead > tr,
+.fi-ta-group-header {
+    background-color: transparent;
+}
+.fi-ta-ctn:has(.fi-ta-content-grid) {
+    overflow: visible;
+    background-color: transparent;
+    box-shadow: none;
+
+    & .fi-ta-header-toolbar {
+        border-color: transparent;
+        padding-inline: 0;
+    }
+    & .fi-ta-content-ctn {
+        overflow: visible;
+        border-color: transparent;
+    }
+    & .fi-ta-content-grid {
+        padding: 0;
+    }
+    & .fi-pagination {
+        border-color: transparent;
+        padding-inline: 0;
+    }
+}
+.fi-ta-content-grid > .fi-ta-record {
+    transition: none;
+
+    & .dark\:bg-gray-800 {
+        overflow: visible;
+        background-color: transparent;
+    }
+    & [role='progressbar'] {
+        height: 0.4rem !important;
+    }
+    /* The bars stay in one line when a value below them wraps. */
+    & .justify-between.items-center:has([role='progressbar']) {
+        align-items: flex-start;
+        margin-top: 0.75rem;
+    }
+    &.fi-clickable:hover,
+    &:has([x-on\:click*='/server/']):hover {
+        outline: 1px solid rgb(255 255 255 / 0.22);
+        outline-offset: -1px;
+    }
+}
+
+/* The console: its text needs a dark plate. */
+
+.console-wrapper {
+    overflow: hidden;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background-color: rgb(8 9 11 / 0.92);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+
+    & #terminal {
+        padding: 0.75rem 0 0.5rem 0.5rem;
+        border-radius: inherit;
+    }
+    &:not(:has(+ div)) {
+        border-radius: var(--radius-xl);
+    }
+    & + div:has(#send-command) {
+        padding: 0.375rem 0.875rem;
+        border-radius: 0 0 var(--radius-xl) var(--radius-xl) !important;
+        background-color: rgb(20 22 26 / 0.94);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+
+        &:focus-within {
+            box-shadow: var(--focus);
+        }
+    }
+}
+#send-command {
+    background-color: transparent;
+    font-family: var(--font-family-mono), monospace;
+    font-size: 0.875rem;
+}
+
+/* Boxes of Pelican's own pages */
+
+.fi-main .dark\:bg-gray-900.rounded-xl {
+    background-color: rgb(18 19 23 / 0.8);
+}
+
+::selection {
+    background-color: color-mix(in oklab, var(--light) 35%, transparent);
+}
+
+/* Someone who asks for less transparency gets solid surfaces. */
+@media (prefers-reduced-transparency: reduce) {
+    .fi-dropdown-panel,
+    .fi-no-notification,
+    .fi-fo-date-time-picker-panel,
+    .fi-global-search-results-ctn,
+    .fi-fo-color-picker-panel,
+    .fi-topbar::before,
+    .fi-modal-window::before {
+        background-color: #1b1d22;
+        backdrop-filter: none;
+    }
+}
+
+/* Commands in a README stand on a small plate instead of between backticks. */
+.fi-prose :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border-radius: 0.3em;
+    background: rgb(255 255 255 / 0.08);
+
+    &::before,
+    &::after {
+        content: none;
+    }
+}

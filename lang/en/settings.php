@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'light_section' => 'Light',
+    'light' => 'Color',
+    'light_help' => 'The light behind the glass. Buttons and links use it too.',
+    'motif' => 'Background',
+    'glow' => 'Glow',
+    'motion' => 'Follow the pointer',
+    'motion_help' => 'The light shifts slightly with the mouse. Always off for visitors who ask their device for less motion.',
+    'glass_section' => 'Glass',
+    'frost' => 'Blur',
+    'bend' => 'Curve',
+    'bend_help' => 'How strongly the edges bend the light.',
+    'tint' => 'Tint',
+    'tint_help' => 'Darkens the glass. Higher values make text easier to read.',
+    'corners' => 'Corners',
+    'corners_help' => '0 is square, 100 is very round.',
+    'layout_section' => 'Layout',
+    'sidebar' => 'Sidebar',
+    'density' => 'Spacing',
+    'saved' => 'Look saved',
+    'options' => [
+        'nova' => 'Nova',
+        'folds' => 'Folds',
+        'calm' => 'Calm',
+        'left' => 'Left',
+        'right' => 'Right',
+        'comfortable' => 'Comfortable',
+        'compact' => 'Compact',
+    ],
+];
