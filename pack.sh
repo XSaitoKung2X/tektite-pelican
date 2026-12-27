@@ -9,6 +9,6 @@ version=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' plugin.json)
 work=$(mktemp -d)
 trap 'rm -r "$work"' EXIT
 mkdir -p release "$work/$id"
-cp -r plugin.json README.md config lang resources src "$work/$id/"
+cp -r plugin.json README.md LICENSE config lang resources src "$work/$id/"
 (cd "$work" && zip -qrX - "$id") > "release/$id.zip"
 echo "Packed: release/$id.zip (version $version, $(du -k "release/$id.zip" | cut -f1) kB)"

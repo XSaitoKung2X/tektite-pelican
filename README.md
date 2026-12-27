@@ -79,9 +79,11 @@ docker compose exec panel sh -c "yarn install && yarn build"
 - For everyone: open the menu (⋮) next to Tektite and click **Disable**.
 - If the panel does not load: add `PANEL_PLUGIN_SAFE_MODE=true` to the panel's `.env` file and run `php artisan config:clear`. Pelican then starts without plugins.
 
-## Fonts
+## License
 
-Mona Sans and JetBrains Mono are included, so the theme loads no fonts from other servers. Their licenses are in `resources/licenses/`.
+Tektite is released under the MIT license, see `LICENSE`.
+
+Mona Sans and JetBrains Mono are included, so the theme loads no fonts from other servers. The fonts are under the SIL Open Font License, see `resources/licenses/`.
 
 ## About
 
